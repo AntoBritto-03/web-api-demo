@@ -1,18 +1,4 @@
-# ASP.NET
-# Build and test ASP.NET projects.
-# Add steps that publish symbols, save build artifacts, deploy, and more:
-# https://docs.microsoft.com/azure/devops/pipelines/apps/aspnet/build-aspnet-4
-
 trigger:
-- main
-
-pool:
-  vmImage: 'windows-latest'
-
-variables:
-  solution: '**/*.sln'
-  buildPlatform: 'Any CPU'
-  buildConfiguration: 'Release'trigger:
   branches:
     include:
       - main
@@ -23,43 +9,23 @@ pr:
       - main
 
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: ubuntu-latest
 
 steps:
 - task: UseDotNet@2
-  displayName: 'Install .NET SDK 10'
+  displayName: Install .NET SDK 10
   inputs:
-    packageType: 'sdk'
-    version: '10.x'
+    packageType: sdk
+    version: 10.x
 
 - script: dotnet --version
-  displayName: 'Check .NET version'
+  displayName: Check .NET version
 
 - script: dotnet restore
-  displayName: 'Restore dependencies'
+  displayName: Restore dependencies
 
 - script: dotnet build --configuration Release --no-restore
-  displayName: 'Build Web API'
+  displayName: Build Web API
 
 - script: dotnet test --no-build --verbosity normal
-  displayName: 'Run tests'
-
-
-steps:
-- task: NuGetToolInstaller@1
-
-- task: NuGetCommand@2
-  inputs:
-    restoreSolution: '$(solution)'
-
-- task: VSBuild@1
-  inputs:
-    solution: '$(solution)'
-    msbuildArgs: '/p:DeployOnBuild=true /p:WebPublishMethod=Package /p:PackageAsSingleFile=true /p:SkipInvalidConfigurations=true /p:PackageLocation="$(build.artifactStagingDirectory)"'
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
-
-- task: VSTest@2
-  inputs:
-    platform: '$(buildPlatform)'
-    configuration: '$(buildConfiguration)'
+  displayName: Run tests
